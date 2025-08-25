@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard • Competitive Exams</title>
+  <!-- Tailwind CSS CDN (for prototype) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind config (optional tweaks)
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff', 100: '#e0e7ff', 600: '#4f46e5', 700: '#4338ca', 900: '#1e1b4b'
+            }
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(0,0,0,0.06)'
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    html,body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial,"Apple Color Emoji","Segoe UI Emoji"}
+    .scroll-slim{scrollbar-width:thin}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <!-- Top Nav -->
+  <header class="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/80 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex h-14 items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button id="sidebarToggle" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-white hover:bg-slate-50">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <a href="#" class="font-extrabold tracking-tight text-brand-700">TestHook Admin</a>
+          <span class="hidden rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 md:inline">Next.js 14 • Prototype</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="hidden items-center gap-2 rounded-xl border px-2 py-1.5 sm:flex">
+            <span class="text-xs text-slate-500">Role</span>
+            <select id="roleSwitcher" class="bg-transparent text-sm focus:outline-none">
+              <option>Super Admin</option>
+              <option>Content Manager</option>
+              <option>Finance Manager</option>
+            </select>
+          </div>
+          <button class="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border bg-white hover:bg-slate-50">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0 1 18 14.158V11a6 6 0 1 0-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="absolute -right-0.5 -top-0.5 inline-flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">3</span>
+          </button>
+          <div class="flex items-center gap-2">
+            <img class="h-9 w-9 rounded-full border" src="https://i.pravatar.cc/64?img=12" alt="avatar"/>
+            <div class="hidden text-sm leading-tight md:block">
+              <div class="font-semibold">A. Sharma</div>
+              <div class="text-xs text-slate-500">asharma@admin</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-4 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="h-[calc(100vh-72px)] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 transition-all lg:sticky lg:top-20">
+      <nav class="space-y-1 text-sm">
+        <a href="#overview" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2 4 4 8-8 4 4"/></svg></span>
+          Overview
+        </a>
+        <a href="#users" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M17 20h5v-2a4 4 0 0 0-4-4h-1"/><circle cx="9" cy="7" r="4"/><path d="M3 20v-2a4 4 0 0 1 4-4h4"/></svg></span>
+          Users
+        </a>
+        <a href="#courses" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 19.5V6l8-3 8 3v13.5"/><path d="M12 22V3"/></svg></span>
+          Courses & Subjects
+        </a>
+        <a href="#questions" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 3h18v14H3z"/><path d="M7 21h10"/></svg></span>
+          Question Bank
+        </a>
+        <a href="#tests" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 12h6"/><path d="M12 9v6"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg></span>
+          Mock Tests
+        </a>
+        <a href="#current-affairs" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h8"/></svg></span>
+          Current Affairs
+        </a>
+        <a href="#payments" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M21 10H3V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><rect x="3" y="10" width="18" height="10" rx="2"/></svg></span>
+          Payments
+        </a>
+        <a href="#analytics" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 13l3 3 7-7"/></svg></span>
+          Analytics
+        </a>
+        <a href="#notifications" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M20 8v6a4 4 0 0 1-4 4H7l-4 4V8a4 4 0 0 1 4-4h9a4 4 0 0 1 4 4z"/></svg></span>
+          Comms
+        </a>
+        <a href="#security" class="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-slate-50">
+          <span class="inline-flex h-5 w-5 items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+          Security & Audit
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <main class="space-y-8">
+      <!-- Overview -->
+      <section id="overview" class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h1 class="text-2xl font-bold tracking-tight">Overview</h1>
+          <div class="flex items-center gap-2">
+            <button class="rounded-2xl border bg-white px-3 py-2 text-sm font-medium hover:bg-slate-50">Export Report</button>
+            <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">New Announcement</button>
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <!-- KPI cards -->
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="text-sm text-slate-500">Active Users</div>
+            <div class="mt-2 flex items-end justify-between">
+              <div class="text-3xl font-bold">12,438</div>
+              <div class="text-xs font-medium text-emerald-600">+4.2% WoW</div>
+            </div>
+          </div>
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="text-sm text-slate-500">Today’s Attempts</div>
+            <div class="mt-2 flex items-end justify-between">
+              <div class="text-3xl font-bold">1,102</div>
+              <div class="text-xs font-medium text-emerald-600">+2.1% DoD</div>
+            </div>
+          </div>
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="text-sm text-slate-500">Revenue (MTD)</div>
+            <div class="mt-2 flex items-end justify-between"><div class="text-3xl font-bold">₹ 7.8L</div><div class="text-xs font-medium text-rose-600">−1.4%</div></div>
+          </div>
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="text-sm text-slate-500">Popular Course</div>
+            <div class="mt-2 text-3xl font-bold">SSC CGL</div>
+          </div>
+        </div>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div class="rounded-2xl border bg-white p-4 shadow-soft h-64">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="font-semibold">Attempts (Daily)</h3>
+              <button class="text-xs text-slate-500 hover:underline">View details</button>
+            </div>
+            <canvas id="chartAttempts" class="h-14 w-full"></canvas>
+          </div>
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="font-semibold">Performance Heatmap</h3>
+              <button class="text-xs text-slate-500 hover:underline">Download</button>
+            </div>
+            <div id="heatmap" class="grid grid-cols-6 gap-1">
+              <!-- Heatmap cells (static demo) -->
+              <template id="heatCell">
+                <div class="h-8 rounded-md bg-slate-100"></div>
+              </template>
+            </div>
+            <div class="mt-2 grid grid-cols-6 text-center text-xs text-slate-500">
+              <span>Math</span><span>Reasoning</span><span>English</span><span>GK</span><span>CA</span><span>CSAT</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Users -->
+      <section id="users" class="scroll-mt-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Users</h2>
+          <div class="flex items-center gap-2">
+            <input class="w-56 rounded-xl border px-3 py-2 text-sm" placeholder="Search users (name/email)"/>
+            <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700" data-open-modal="#modalCreateUser">Add User</button>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-2xl border bg-white shadow-soft">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="px-4 py-3">User</th>
+                <th class="px-4 py-3">Role</th>
+                <th class="px-4 py-3">Last Login</th>
+                <th class="px-4 py-3">Purchases</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="px-4 py-3 font-medium">Riya Patel<br><span class="text-xs text-slate-500">riya@example.com</span></td>
+                <td class="px-4 py-3">Student</td>
+                <td class="px-4 py-3">2025-08-24 19:21</td>
+                <td class="px-4 py-3">SSC CGL 2025</td>
+                <td class="px-4 py-3"><span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">Active</span></td>
+                <td class="px-4 py-3 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button class="rounded-lg border px-2 py-1 text-xs">Assign</button>
+                    <button class="rounded-lg border px-2 py-1 text-xs">Ban</button>
+                    <button class="rounded-lg border px-2 py-1 text-xs">Edit</button>
+                  </div>
+                </td>
+              </tr>
+              <tr class="border-t">
+                <td class="px-4 py-3 font-medium">Arjun Singh<br><span class="text-xs text-slate-500">arjun@demo.in</span></td>
+                <td class="px-4 py-3">Student</td>
+                <td class="px-4 py-3">2025-08-25 08:04</td>
+                <td class="px-4 py-3">Haryana Police</td>
+                <td class="px-4 py-3"><span class="rounded-full bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">Banned</span></td>
+                <td class="px-4 py-3 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button class="rounded-lg border px-2 py-1 text-xs">Unban</button>
+                    <button class="rounded-lg border px-2 py-1 text-xs">Edit</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Courses & Subjects -->
+      <section id="courses" class="scroll-mt-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Courses & Subjects</h2>
+          <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700" data-open-modal="#modalCreateCourse">Add Course</button>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="mb-2 flex items-center justify-between">
+              <div class="font-semibold">SSC</div>
+              <button class="text-xs">Manage</button>
+            </div>
+            <div class="text-xs text-slate-500">Subjects: Math, Reasoning, English, Current Affairs, GK</div>
+            <div class="mt-2 text-xs text-slate-500">Tags: #All-India</div>
+          </div>
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="mb-2 flex items-center justify-between">
+              <div class="font-semibold">HSCC</div>
+              <button class="text-xs">Manage</button>
+            </div>
+            <div class="text-xs text-slate-500">Subjects: Math, Reasoning, English, GK</div>
+            <div class="mt-2 text-xs text-slate-500">Tags: #All-India</div>
+          </div>
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="mb-2 flex items-center justify-between">
+              <div class="font-semibold">Haryana State</div>
+              <button class="text-xs">Manage</button>
+            </div>
+            <div class="text-xs text-slate-500">Subjects: Current Affairs (Haryana), GK</div>
+            <div class="mt-2 text-xs text-slate-500">Tags: #State-HR</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Question Bank -->
+      <section id="questions" class="scroll-mt-20 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-semibold">Question Bank</h2>
+          <div class="flex flex-wrap items-center gap-2">
+            <select class="rounded-xl border px-3 py-2 text-sm">
+              <option>All Courses</option>
+              <option>SSC</option>
+              <option>HSCC</option>
+              <option>Haryana</option>
+              <option>Punjab</option>
+            </select>
+            <select class="rounded-xl border px-3 py-2 text-sm">
+              <option>All Subjects</option>
+              <option>Math</option>
+              <option>Reasoning</option>
+              <option>English</option>
+              <option>Current Affairs</option>
+            </select>
+            <input class="w-64 rounded-xl border px-3 py-2 text-sm" placeholder="Search by tag / language / text"/>
+            <button class="rounded-2xl border px-3 py-2 text-sm">Bulk Upload</button>
+            <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700" data-open-modal="#modalCreateQuestion">Add Question</button>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-2xl border bg-white shadow-soft">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="px-4 py-3">Question</th>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Difficulty</th>
+                <th class="px-4 py-3">Course/Subject</th>
+                <th class="px-4 py-3">Tags</th>
+                <th class="px-4 py-3">Lang</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="px-4 py-3">What is the value of 12C3?</td>
+                <td class="px-4 py-3">MCQ</td>
+                <td class="px-4 py-3">Medium</td>
+                <td class="px-4 py-3">SSC / Math</td>
+                <td class="px-4 py-3">#combinatorics</td>
+                <td class="px-4 py-3">EN</td>
+                <td class="px-4 py-3 text-right"><button class="rounded-lg border px-2 py-1 text-xs">Edit</button></td>
+              </tr>
+              <tr class="border-t">
+                <td class="px-4 py-3">हरियाणा के वर्तमान मुख्यमंत्री कौन हैं?</td>
+                <td class="px-4 py-3">MCQ</td>
+                <td class="px-4 py-3">Easy</td>
+                <td class="px-4 py-3">Haryana / Current Affairs</td>
+                <td class="px-4 py-3">#Haryana #CA</td>
+                <td class="px-4 py-3">HI</td>
+                <td class="px-4 py-3 text-right"><button class="rounded-lg border px-2 py-1 text-xs">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Mock Tests -->
+      <section id="tests" class="scroll-mt-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Mock Tests</h2>
+          <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700" data-open-modal="#modalCreateTest">Create Test</button>
+        </div>
+        <div class="overflow-hidden rounded-2xl border bg-white shadow-soft">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="px-4 py-3">Title</th>
+                <th class="px-4 py-3">Course</th>
+                <th class="px-4 py-3">Questions</th>
+                <th class="px-4 py-3">Duration</th>
+                <th class="px-4 py-3">Schedule</th>
+                <th class="px-4 py-3">Category</th>
+                <th class="px-4 py-3">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="px-4 py-3">SSC CGL Full Mock #12</td>
+                <td class="px-4 py-3">SSC</td>
+                <td class="px-4 py-3">100</td>
+                <td class="px-4 py-3">120 min</td>
+                <td class="px-4 py-3">2025-08-28 10:00</td>
+                <td class="px-4 py-3">Paid</td>
+                <td class="px-4 py-3"><span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">Scheduled</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Current Affairs -->
+      <section id="current-affairs" class="scroll-mt-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Current Affairs</h2>
+          <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700" data-open-modal="#modalCreateCA">Add CA</button>
+        </div>
+        <div class="overflow-hidden rounded-2xl border bg-white shadow-soft">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="px-4 py-3">Title</th>
+                <th class="px-4 py-3">Scope</th>
+                <th class="px-4 py-3">Tags</th>
+                <th class="px-4 py-3">Publish</th>
+                <th class="px-4 py-3">Linked Quiz</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="px-4 py-3">Weekly CA Digest (Aug 18–24)</td>
+                <td class="px-4 py-3">General</td>
+                <td class="px-4 py-3">#National</td>
+                <td class="px-4 py-3">2025-08-24</td>
+                <td class="px-4 py-3">Auto-gen (10 Qs)</td>
+                <td class="px-4 py-3 text-right"><button class="rounded-lg border px-2 py-1 text-xs">Edit</button></td>
+              </tr>
+              <tr class="border-t">
+                <td class="px-4 py-3">Haryana: State Updates (Aug Week 3)</td>
+                <td class="px-4 py-3">Haryana</td>
+                <td class="px-4 py-3">#Haryana #CA</td>
+                <td class="px-4 py-3">2025-08-23</td>
+                <td class="px-4 py-3">Linked: 8 Qs</td>
+                <td class="px-4 py-3 text-right"><button class="rounded-lg border px-2 py-1 text-xs">Edit</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Payments -->
+      <section id="payments" class="scroll-mt-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Payments & Subscriptions</h2>
+          <div class="flex items-center gap-2">
+            <button class="rounded-2xl border px-3 py-2 text-sm">Export CSV</button>
+            <button class="rounded-2xl border px-3 py-2 text-sm">Refund</button>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-2xl border bg-white shadow-soft">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="px-4 py-3">Txn ID</th>
+                <th class="px-4 py-3">User</th>
+                <th class="px-4 py-3">Course</th>
+                <th class="px-4 py-3">Amount</th>
+                <th class="px-4 py-3">Gateway</th>
+                <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="px-4 py-3">rzp_9X1Y2Z</td>
+                <td class="px-4 py-3">Riya Patel</td>
+                <td class="px-4 py-3">SSC CGL 2025</td>
+                <td class="px-4 py-3">₹ 799</td>
+                <td class="px-4 py-3">Razorpay</td>
+                <td class="px-4 py-3"><span class="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">Success</span></td>
+                <td class="px-4 py-3">2025-08-21</td>
+              </tr>
+              <tr class="border-t">
+                <td class="px-4 py-3">ch_87ABCD</td>
+                <td class="px-4 py-3">Arjun Singh</td>
+                <td class="px-4 py-3">Haryana Police</td>
+                <td class="px-4 py-3">₹ 499</td>
+                <td class="px-4 py-3">Stripe</td>
+                <td class="px-4 py-3"><span class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">Pending</span></td>
+                <td class="px-4 py-3">2025-08-22</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Analytics -->
+      <section id="analytics" class="scroll-mt-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Analytics</h2>
+          <div class="flex items-center gap-2">
+            <button class="rounded-2xl border px-3 py-2 text-sm">This Month</button>
+            <button class="rounded-2xl border px-3 py-2 text-sm">Quarter</button>
+          </div>
+        </div>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div class="rounded-2xl border bg-white p-4 shadow-soft h-64 w-100">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="font-semibold">Revenue</h3>
+              <button class="text-xs text-slate-500 hover:underline">Download</button>
+            </div>
+            <canvas id="chartRevenue" class="h-56 w-full"></canvas>
+          </div>
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="font-semibold">Popular Courses</h3>
+              <button class="text-xs text-slate-500 hover:underline">View</button>
+            </div>
+            <ul class="space-y-2 text-sm">
+              <li class="flex items-center justify-between rounded-xl bg-slate-50 p-2"><span>SSC CGL</span><span class="font-semibold">41%</span></li>
+              <li class="flex items-center justify-between rounded-xl bg-slate-50 p-2"><span>HSCC</span><span class="font-semibold">27%</span></li>
+              <li class="flex items-center justify-between rounded-xl bg-slate-50 p-2"><span>Haryana Police</span><span class="font-semibold">19%</span></li>
+              <li class="flex items-center justify-between rounded-xl bg-slate-50 p-2"><span>Punjab Patwari</span><span class="font-semibold">13%</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notifications & Communication -->
+      <section id="notifications" class="scroll-mt-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Notifications & Communication</h2>
+          <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700" data-open-modal="#modalCreateAnnouncement">New Announcement</button>
+        </div>
+        <div class="grid gap-4 lg:grid-cols-2">
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <h3 class="mb-2 font-semibold">Send Push/Email</h3>
+            <div class="space-y-2">
+              <input class="w-full rounded-xl border px-3 py-2 text-sm" placeholder="Title"/>
+              <textarea class="w-full rounded-xl border px-3 py-2 text-sm" rows="4" placeholder="Message"></textarea>
+              <div class="flex flex-wrap items-center gap-2 text-sm">
+                <select class="rounded-xl border px-3 py-2"><option>All Users</option><option>Course: SSC</option><option>State: Haryana</option></select>
+                <button class="rounded-2xl border px-3 py-2">Preview</button>
+                <button class="rounded-2xl bg-brand-600 px-3 py-2 font-semibold text-white hover:bg-brand-700">Send</button>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl border bg-white p-4 shadow-soft">
+            <h3 class="mb-2 font-semibold">Announcements</h3>
+            <ul class="space-y-2 text-sm">
+              <li class="rounded-xl border p-3">New SSC mock test available from Aug 28.</li>
+              <li class="rounded-xl border p-3">Payment maintenance window on Aug 30, 1–2AM IST.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Security & Audit -->
+      <section id="security" class="scroll-mt-20 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold">Content Security & Audit Log</h2>
+          <button class="rounded-2xl border px-3 py-2 text-sm">Export</button>
+        </div>
+        <div class="overflow-hidden rounded-2xl border bg-white shadow-soft">
+          <table class="min-w-full text-left text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="px-4 py-3">Time</th>
+                <th class="px-4 py-3">Actor</th>
+                <th class="px-4 py-3">Action</th>
+                <th class="px-4 py-3">Entity</th>
+                <th class="px-4 py-3">Details</th>
+                <th class="px-4 py-3">Version</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t">
+                <td class="px-4 py-3">2025-08-25 10:12</td>
+                <td class="px-4 py-3">A. Sharma</td>
+                <td class="px-4 py-3">UPDATE</td>
+                <td class="px-4 py-3">Question</td>
+                <td class="px-4 py-3">Deduped by hash; changed explanation</td>
+                <td class="px-4 py-3">v4</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="py-8 text-center text-xs text-slate-500">© 2025 TestHook • Admin Prototype</footer>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Create User -->
+  <div id="modalCreateUser" class="modal hidden fixed inset-0 z-50 items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg rounded-2xl border bg-white p-4 shadow-soft">
+      <div class="mb-2 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Create User</h3>
+        <button class="rounded-lg p-1 hover:bg-slate-100" data-close-modal>&times;</button>
+      </div>
+      <div class="grid gap-3">
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Full Name"/>
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Email"/>
+        <div class="grid grid-cols-2 gap-2">
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Student</option><option>Admin</option><option>Manager</option></select>
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Status: Active</option><option>Status: Banned</option></select>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="rounded-2xl border px-3 py-2 text-sm" data-close-modal>Cancel</button>
+        <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Course -->
+  <div id="modalCreateCourse" class="modal hidden fixed inset-0 z-50 items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-xl rounded-2xl border bg-white p-4 shadow-soft">
+      <div class="mb-2 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Add Course</h3>
+        <button class="rounded-lg p-1 hover:bg-slate-100" data-close-modal>&times;</button>
+      </div>
+      <div class="grid gap-3">
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Course Name (e.g., SSC, HSCC, Haryana)"/>
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Subjects (comma separated)"/>
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Tags (e.g., #All-India, #State-HR)"/>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="rounded-2xl border px-3 py-2 text-sm" data-close-modal>Cancel</button>
+        <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Question -->
+  <div id="modalCreateQuestion" class="modal hidden fixed inset-0 z-50 items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-3xl rounded-2xl border bg-white p-4 shadow-soft">
+      <div class="mb-2 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Add Question</h3>
+        <button class="rounded-lg p-1 hover:bg-slate-100" data-close-modal>&times;</button>
+      </div>
+      <div class="grid gap-3">
+        <textarea class="w-full rounded-xl border px-3 py-2 text-sm" rows="3" placeholder="Question text..."></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Type: MCQ</option><option>Type: Descriptive</option></select>
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Difficulty: Easy</option><option>Medium</option><option>Hard</option></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Course: SSC</option><option>HSCC</option><option>Haryana</option><option>Punjab</option></select>
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Subject: Math</option><option>Reasoning</option><option>English</option><option>Current Affairs</option><option>GK</option></select>
+        </div>
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Tags (comma separated, e.g., #algebra, #Haryana)"/>
+        <div class="grid grid-cols-2 gap-2">
+          <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Option A"/>
+          <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Option B"/>
+          <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Option C"/>
+          <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Option D"/>
+        </div>
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Correct Answer(s) e.g., A or A,C"/>
+        <textarea class="w-full rounded-xl border px-3 py-2 text-sm" rows="2" placeholder="Explanation..."></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Lang: EN</option><option>HI</option></select>
+          <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="h-4 w-4 rounded border"/> Prevent Duplicate (hash)</label>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-between gap-2">
+        <button class="rounded-2xl border px-3 py-2 text-sm">Bulk Upload CSV</button>
+        <div class="flex gap-2">
+          <button class="rounded-2xl border px-3 py-2 text-sm" data-close-modal>Cancel</button>
+          <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Test -->
+  <div id="modalCreateTest" class="modal hidden fixed inset-0 z-50 items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-3xl rounded-2xl border bg-white p-4 shadow-soft">
+      <div class="mb-2 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Create Mock Test</h3>
+        <button class="rounded-lg p-1 hover:bg-slate-100" data-close-modal>&times;</button>
+      </div>
+      <div class="grid gap-3">
+        <div class="grid grid-cols-3 gap-2">
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Course</option><option>SSC</option><option>HSCC</option><option>Haryana</option></select>
+          <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Title"/>
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Category: Free</option><option>Paid</option></select>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <input class="rounded-xl border px-3 py-2 text-sm" placeholder="# of Questions"/>
+          <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Duration (min)"/>
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Difficulty: Mixed</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input class="rounded-xl border px-3 py-2 text-sm" type="datetime-local"/>
+          <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="h-4 w-4 rounded border"/> Auto select by subject weights</label>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="rounded-2xl border px-3 py-2 text-sm" data-close-modal>Cancel</button>
+        <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Current Affairs -->
+  <div id="modalCreateCA" class="modal hidden fixed inset-0 z-50 items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-2xl rounded-2xl border bg-white p-4 shadow-soft">
+      <div class="mb-2 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Add Current Affairs</h3>
+        <button class="rounded-lg p-1 hover:bg-slate-100" data-close-modal>&times;</button>
+      </div>
+      <div class="grid gap-3">
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Title"/>
+        <div class="grid grid-cols-2 gap-2">
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Scope: General</option><option>Haryana</option><option>Punjab</option><option>Rajasthan</option></select>
+          <select class="rounded-xl border px-3 py-2 text-sm"><option>Type: Daily</option><option>Weekly</option></select>
+        </div>
+        <textarea class="w-full rounded-xl border px-3 py-2 text-sm" rows="4" placeholder="Summary / Content..."></textarea>
+        <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" class="h-4 w-4 rounded border"/> Generate quiz from content</label>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="rounded-2xl border px-3 py-2 text-sm" data-close-modal>Cancel</button>
+        <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Announcement -->
+  <div id="modalCreateAnnouncement" class="modal hidden fixed inset-0 z-50 items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-lg rounded-2xl border bg-white p-4 shadow-soft">
+      <div class="mb-2 flex items-center justify-between">
+        <h3 class="text-lg font-semibold">New Announcement</h3>
+        <button class="rounded-lg p-1 hover:bg-slate-100" data-close-modal>&times;</button>
+      </div>
+      <div class="grid gap-3">
+        <input class="rounded-xl border px-3 py-2 text-sm" placeholder="Title"/>
+        <textarea class="w-full rounded-xl border px-3 py-2 text-sm" rows="3" placeholder="Message"></textarea>
+        <select class="rounded-xl border px-3 py-2 text-sm"><option>Audience: All</option><option>SSC</option><option>HSCC</option><option>Haryana</option></select>
+      </div>
+      <div class="mt-4 flex justify-end gap-2">
+        <button class="rounded-2xl border px-3 py-2 text-sm" data-close-modal>Cancel</button>
+        <button class="rounded-2xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700">Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (prototype) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    // Sidebar toggle
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebar = document.getElementById('sidebar');
+    sidebarToggle?.addEventListener('click', () => {
+      sidebar.classList.toggle('hidden')
+    });
+
+    // Simple modal handler
+    function closeModal(el){ el.classList.add('hidden'); el.classList.remove('flex'); }
+    function openModal(el){ el.classList.remove('hidden'); el.classList.add('flex'); }
+    document.querySelectorAll('[data-open-modal]')?.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sel = btn.getAttribute('data-open-modal');
+        const modal = document.querySelector(sel);
+        if(modal) openModal(modal);
+      })
+    });
+    document.querySelectorAll('[data-close-modal]')?.forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.closest('.modal')))
+    });
+    document.querySelectorAll('.modal')?.forEach(m => {
+      m.addEventListener('click', (e)=>{ if(e.target === m) closeModal(m) })
+    });
+
+    // Charts (demo)
+    const attemptsCtx = document.getElementById('chartAttempts');
+    if (attemptsCtx) {
+      new Chart(attemptsCtx, {
+        type: 'line',
+        data: {
+          labels: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+          datasets: [{ label: 'Attempts', data: [820,910,1002,980,1102,1200,1005] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+    const revenueCtx = document.getElementById('chartRevenue');
+    if (revenueCtx) {
+      new Chart(revenueCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Week 1','Week 2','Week 3','Week 4'],
+          datasets: [{ label: 'Revenue (₹)', data: [180000, 210000, 160000, 230000] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // Heatmap demo shading
+    const heatmap = document.getElementById('heatmap');
+    if (heatmap) {
+      const template = document.getElementById('heatCell');
+      const rows = 5; // difficulty buckets
+      const cols = 6; // subjects
+      for (let r = 0; r < rows; r++){
+        for (let c = 0; c < cols; c++){
+          const node = template.content.firstElementChild.cloneNode(true);
+          // color intensity by random metric (lower score -> deeper color)
+          const v = Math.random();
+          node.style.background = `rgba(79,70,229,${0.15 + 0.6*(1-v)})`;
+          heatmap.appendChild(node);
+        }
+      }
+    }
+
+
+  </script>
+</body>
+</html>
